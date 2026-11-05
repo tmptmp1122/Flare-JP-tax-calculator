@@ -13,6 +13,7 @@ import { REWARD_EVENTS, CHAIN } from '../shared/config.js';
 import { decodeLogData, addressToTopic, weiToNumber, splitWords } from '../shared/decode.js';
 import { resolveContracts } from '../shared/chain-core.js';
 import { estimateTax, incomeTaxFromTaxable, basicDeduction } from '../shared/tax.js';
+import { getTestWallet } from './test-wallet.js';
 
 let pass = 0;
 let fail = 0;
@@ -53,7 +54,13 @@ try {
 
 /* ---------------- 3. ログ復号 ---------------- */
 console.log('\n[3] 自前の ABI 復号が ethers と一致するか（実チェーンのログで検証）');
-const TEST_WALLET = '0xd9B2DB0baB36c78f52968624b148923F49394949';
+// 第三者のアドレスを公開リポジトリに載せないため、環境変数 TEST_WALLET で渡す（scripts/test-wallet.js）
+const { wallet: TEST_WALLET, reason: walletReason } = getTestWallet();
+if (walletReason === 'invalid') {
+  check('TEST_WALLET の形式', false, '有効なアドレス(0x + 40桁)を指定してください');
+} else if (!TEST_WALLET) {
+  console.log('  --   TEST_WALLET が未設定のため、実チェーンのログ復号の検証をスキップします（ここは検証されません）');
+}
 // parseLog は topic0 で照合するため、イベント名も実物と一致させる必要がある
 const ABIS = {
   rewardmanager_v2:
@@ -63,7 +70,7 @@ const ABIS = {
   flaredrop: 'event AccountClaimed(address indexed a,address indexed b,uint256 month,uint256 amountWei)',
 };
 
-for (const def of REWARD_EVENTS) {
+for (const def of TEST_WALLET ? REWARD_EVENTS : []) {
   const abi = ABIS[def.id];
   if (!abi) continue;
   const addr = mine[def.contract];

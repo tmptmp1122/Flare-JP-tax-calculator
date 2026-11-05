@@ -9,8 +9,15 @@
  */
 
 import { collectRewards, collectGas } from '../shared/chain-core.js';
+import { getTestWallet, TEST_WALLET_HELP } from './test-wallet.js';
 
-const WALLET = process.env.TEST_WALLET || '0xd9B2DB0baB36c78f52968624b148923F49394949';
+// 第三者のアドレスを公開リポジトリに載せないため、環境変数 TEST_WALLET で渡す
+const { wallet: WALLET, reason: walletReason } = getTestWallet();
+if (!WALLET) {
+  console.error(walletReason === 'invalid' ? '\n  TEST_WALLET が有効なアドレスではありません。' : '\n  TEST_WALLET が未設定です。');
+  console.error('  ' + TEST_WALLET_HELP + '\n');
+  process.exit(1);
+}
 
 let pass = 0;
 let fail = 0;

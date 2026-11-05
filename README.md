@@ -232,9 +232,20 @@ static/                    ← 静的サイト版だけ
 
 ## 検証
 
-```bash
-npm run verify:all
+実チェーンのデータで検証するため、**報酬の受取履歴があるウォレットのアドレスを環境変数 `TEST_WALLET` で渡します**。
+このリポジトリは公開されているため、テスト用のアドレスをコードに埋め込んでいません（自分のウォレットを使う場合も、
+環境変数で渡すだけにして、コードやコミットには書かないでください）。
+
+```powershell
+$env:TEST_WALLET = '0x...'; npm run verify:all
 ```
+
+```bash
+TEST_WALLET=0x... npm run verify:all
+```
+
+`TEST_WALLET` が未設定のときは、`verify` は「実チェーンのログ復号」の検証だけをスキップし（画面に明示されます）、
+`verify:incremental` は何も検証できないためメッセージを出して失敗します。
 
 2種類の検証があります。
 
@@ -271,9 +282,9 @@ ABI 復号は自前実装）。**ethers を正解として実チェーンのデ�
 | `npm run build` | 価格データ更新 + 静的アセット配置 |
 | `npm run build:prices` | 価格データ（`static/data/prices.json`）だけ更新 |
 | `npm run build:static` | `shared/` などを `static/` に同期 |
-| `npm run verify` | 共通ロジックの検証（ethers と突き合わせ・税額計算） |
-| `npm run verify:incremental` | 差分取得の正しさの検証 |
-| `npm run verify:all` | 上記2つをまとめて実行 |
+| `npm run verify` | 共通ロジックの検証（ethers と突き合わせ・税額計算）。要 `TEST_WALLET` |
+| `npm run verify:incremental` | 差分取得の正しさの検証。要 `TEST_WALLET` |
+| `npm run verify:all` | 上記2つをまとめて実行。要 `TEST_WALLET` |
 
 > `shared/` を編集したら `npm run build:static` を実行してください（二重管理を防ぐため、手でコピーしないこと）。
 
